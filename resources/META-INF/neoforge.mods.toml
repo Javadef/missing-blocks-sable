@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="missingblocks"
+version="1.2.0"
+displayName="Missing Blocks"
+description="Outlines blocks that were lost when a Simulated contraption was assembled, until the right block is put back."
+
+[[mixins]]
+config="missingblocks.mixins.json"
+
+[[dependencies.missingblocks]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.missingblocks]]
+modId="sable"
+type="required"
+versionRange="[2.0.6,)"
+ordering="AFTER"
+side="BOTH"

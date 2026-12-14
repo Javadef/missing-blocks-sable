@@ -1,0 +1,2 @@
+{ "required": true, "minVersion": "0.8.5", "package": "missingblocks.mixin", "compatibilityLevel": "JAVA_21",
+  "mixins": ["BlockStateBaseMixin", "SubLevelAssemblyHelperMixin"], "injectors": { "defaultRequire": 1 } }
