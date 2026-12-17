@@ -25,6 +25,7 @@ public class MissingData extends SavedData {
 
     public final Map<BlockPos, Entry> entries = new LinkedHashMap<>();
     public final List<Blueprint> blueprints = new ArrayList<>();
+    public final List<Undo.Batch> undo = new ArrayList<>();
 
     public static MissingData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new Factory<>(MissingData::new, MissingData::load), MissingBlocks.ID);
@@ -33,6 +34,13 @@ public class MissingData extends SavedData {
     public static UUID ownerAt(ServerLevel level, BlockPos pos) {
         SubLevel subLevel = Sable.HELPER.getContaining(level, pos);
         return subLevel == null ? null : subLevel.getUniqueId();
+    }
+
+    /** The same block, or a variant made from the same item (an empty and a lava cauldron, say). */
+    public static boolean sameKind(BlockState now, BlockState wanted) {
+        if (now.is(wanted.getBlock())) return true;
+        var item = wanted.getBlock().asItem();
+        return item != net.minecraft.world.item.Items.AIR && now.getBlock().asItem() == item;
     }
 
     /** Contraption blocks live in Sable's own plot chunks, which {@code isLoaded} does not report. */
@@ -71,7 +79,7 @@ public class MissingData extends SavedData {
                 return false;
             }
             return !java.util.Objects.equals(owner, entry.owner())
-                    || level.getBlockState(pos).is(entry.state().getBlock());
+                    || sameKind(level.getBlockState(pos), entry.state());
         });
         if (removed) {
             changed(level);
@@ -87,6 +95,9 @@ public class MissingData extends SavedData {
                 data.entries.put(BlockPos.of(entry.getLong("pos")),
                         new Entry(state, entry.hasUUID("owner") ? entry.getUUID("owner") : null));
             }
+        }
+        for (Tag element : tag.getList("undo", Tag.TAG_COMPOUND)) {
+            data.undo.add(Undo.Batch.load((CompoundTag) element, registries));
         }
         for (Tag element : tag.getList("blueprints", Tag.TAG_COMPOUND)) {
             data.blueprints.add(Blueprint.load((CompoundTag) element, registries));
@@ -110,6 +121,9 @@ public class MissingData extends SavedData {
         ListTag saved = new ListTag();
         blueprints.forEach(blueprint -> saved.add(blueprint.save()));
         tag.put("blueprints", saved);
+        ListTag undoList = new ListTag();
+        undo.forEach(batch -> undoList.add(batch.save()));
+        tag.put("undo", undoList);
         return tag;
     }
 }
