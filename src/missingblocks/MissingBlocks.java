@@ -11,5 +11,7 @@ public class MissingBlocks {
     public MissingBlocks(IEventBus modBus) {
         modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional()
                 .playToClient(MissingPayload.TYPE, MissingPayload.CODEC, (payload, context) -> MissingPayload.latest = payload));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.tick.ServerTickEvent.Post.class,
+                event -> Rebuild.tick(event.getServer()));
     }
 }
